@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ObraSyncFC — Guia de Instalação e Uso</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #161b27;
+    --surface2: #1e2535;
+    --border: #2a3347;
+    --accent: #f59e0b;
+    --accent-dim: rgba(245,158,11,0.12);
+    --text: #e2e8f0;
+    --muted: #7a8aaa;
+    --green: #10b981;
+    --green-dim: rgba(16,185,129,0.12);
+    --red: #ef4444;
+    --red-dim: rgba(239,68,68,0.1);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.1);
+    --font: 'Segoe UI', system-ui, sans-serif;
+    --mono: 'Consolas', 'Courier New', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.7;
+    padding: 0;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, #0a0e17 0%, #111827 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 0 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 50% -20%, rgba(245,158,11,0.08), transparent);
+    pointer-events: none;
+  }
+  .header-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #fff;
+  }
+  .header h1 span { color: var(--accent); }
+  .header-sub {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-top: 6px;
+  }
+  .header-badges {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .badge-amber  { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(245,158,11,0.3); }
+  .badge-green  { background: var(--green-dim);  color: var(--green);  border: 1px solid rgba(16,185,129,0.3); }
+  .badge-blue   { background: var(--blue-dim);   color: var(--blue);   border: 1px solid rgba(96,165,250,0.3); }
+
+  /* ── Layout ── */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* ── TOC ── */
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 48px;
+  }
+  .toc-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .toc ol {
+    list-style: none;
+    counter-reset: toc;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .toc li { counter-increment: toc; }
+  .toc li::before {
+    content: counter(toc) ".";
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.8rem;
+    margin-right: 8px;
+  }
+  .toc a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.93rem;
+    transition: color 0.15s;
+  }
+  .toc a:hover { color: var(--accent); }
+
+  /* ── Seções ── */
+  .section {
+    margin-bottom: 56px;
+    scroll-margin-top: 24px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(245,158,11,0.3);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #fff;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 6px; }
+  .card p:last-child { margin-bottom: 0; }
+
+  /* ── Blocos de alerta ── */
+  .alert {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .alert-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .alert-amber  { background: var(--accent-dim); border: 1px solid rgba(245,158,11,0.25); color: #fcd34d; }
+  .alert-green  { background: var(--green-dim);  border: 1px solid rgba(16,185,129,0.25); color: #6ee7b7; }
+  .alert-red    { background: var(--red-dim);    border: 1px solid rgba(239,68,68,0.2);   color: #fca5a5; }
+  .alert-blue   { background: var(--blue-dim);   border: 1px solid rgba(96,165,250,0.2);  color: #93c5fd; }
+  .alert strong { color: inherit; font-weight: 700; }
+
+  /* ── Código ── */
+  pre, code {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+  code {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: var(--accent);
+  }
+  pre {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 14px 0;
+    overflow-x: auto;
+    line-height: 1.6;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #e2e8f0;
+  }
+  .cmd-comment { color: var(--muted); }
+  .cmd-key     { color: var(--accent); }
+  .cmd-val     { color: var(--green); }
+  .cmd-path    { color: var(--blue); }
+
+  /* ── Steps ── */
+  .steps { display: flex; flex-direction: column; gap: 16px; }
+  .step {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .step-num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #000;
+    font-weight: 800;
+    font-size: 0.8rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .step-body { flex: 1; }
+  .step-title { font-weight: 700; color: #fff; margin-bottom: 6px; font-size: 0.95rem; }
+  .step-desc  { color: var(--muted); font-size: 0.88rem; }
+
+  /* ── Tabela de métodos ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin: 16px 0;
+  }
+  th {
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  td:first-child { font-weight: 600; color: #fff; white-space: nowrap; }
+  .tag-facil  { color: var(--green); font-size: 0.75rem; font-weight: 700; }
+  .tag-medio  { color: var(--accent); font-size: 0.75rem; font-weight: 700; }
+
+  /* ── Estrutura de pastas ── */
+  .tree {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    line-height: 2;
+  }
+  .tree-folder { color: var(--blue); }
+  .tree-file   { color: var(--text); }
+  .tree-arrow  { color: var(--muted); }
+  .tree-html   { color: #f97316; }
+  .tree-js     { color: var(--accent); }
+  .tree-css    { color: #a78bfa; }
+
+  /* ── Feature list ── */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  @media (max-width: 560px) { .feature-grid { grid-template-columns: 1fr; } }
+  .feature-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 0.88rem;
+  }
+  .feature-icon { font-size: 1.1rem; }
+
+  /* ── Divider ── */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+    padding: 32px 0 0;
+    border-top: 1px solid var(--border);
+  }
+  .footer strong { color: var(--accent); }
+
+  p { margin-bottom: 10px; }
+  ul, ol { padding-left: 1.4em; color: var(--muted); font-size: 0.92rem; }
+  li { margin-bottom: 5px; }
+  strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">
+    <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+      <polygon points="18,2 34,10.5 34,25.5 18,34 2,25.5 2,10.5" stroke="#f59e0b" stroke-width="1.8" fill="none"/>
+      <polygon points="18,8 28,13.5 28,22.5 18,28 8,22.5 8,13.5" fill="#f59e0b" opacity="0.2"/>
+      <circle cx="18" cy="18" r="4" fill="#f59e0b"/>
+    </svg>
+    <h1>ObraSync<span>FC</span></h1>
+  </div>
+  <div class="header-sub">Guia de Instalação e Uso — BIM · IFC · Controle de Obra</div>
+  <div class="header-badges">
+    <span class="badge badge-amber">HTML + JS puro</span>
+    <span class="badge badge-green">Sem instalação de back-end</span>
+    <span class="badge badge-blue">Chrome / Edge recomendado</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- TOC -->
+  <nav class="toc">
+    <div class="toc-title">Índice</div>
+    <ol>
+      <li><a href="#estrutura">Estrutura dos arquivos</a></li>
+      <li><a href="#requisito">Por que precisa de um servidor local?</a></li>
+      <li><a href="#metodos">Métodos para rodar localmente</a></li>
+      <li><a href="#passo-a-passo">Passo a passo por método</a></li>
+      <li><a href="#uso">Como usar a aplicação</a></li>
+      <li><a href="#problemas">Problemas comuns</a></li>
+    </ol>
+  </nav>
+
+
+  <!-- SEÇÃO 1 — ESTRUTURA -->
+  <section class="section" id="estrutura">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-title">Estrutura dos arquivos</div>
+    </div>
+
+    <p>Você recebeu <strong>6 arquivos</strong>. Salve-os respeitando a estrutura de pastas abaixo — os caminhos relativos importam.</p>
+
+    <div class="tree">
+      <span class="tree-folder">📁 ObraSyncFC/</span><br>
+      &nbsp;&nbsp;<span class="tree-arrow">├──</span> <span class="tree-html">index.html</span><br>
+      &nbsp;&nbsp;<span class="tree-arrow">├──</span> <span class="tree-folder">📁 css/</span><br>
+      &nbsp;&nbsp;<span class="tree-arrow">│&nbsp;&nbsp;&nbsp;└──</span> <span class="tree-css">style.css</span><br>
+      &nbsp;&nbsp;<span class="tree-arrow">└──</span> <span class="tree-folder">📁 js/</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-arrow">├──</span> <span class="tree-js">app.js</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-arrow">├──</span> <span class="tree-js">data.js</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-arrow">├──</span> <span class="tree-js">ui.js</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-arrow">└──</span> <span class="tree-js">viewer.js</span>
+    </div>
+
+    <div class="alert alert-amber">
+      <span class="alert-icon">⚠️</span>
+      <div><strong>Atenção:</strong> a pasta <code>css/</code> e a pasta <code>js/</code> devem estar <em>dentro da mesma pasta</em> que o <code>index.html</code>. Se mover os arquivos para lugares diferentes, o app não vai carregar.</div>
+    </div>
+  </section>
+
+
+  <!-- SEÇÃO 2 — POR QUE SERVIDOR -->
+  <section class="section" id="requisito">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-title">Por que precisa de um servidor local?</div>
+    </div>
+
+    <p>Normalmente um arquivo HTML simples pode ser aberto direto no navegador com dois cliques. <strong>Este app não pode</strong>, por um motivo técnico específico:</p>
+
+    <div class="card">
+      <div class="card-title">🧩 O que é WebAssembly (WASM)?</div>
+      <p>O visualizador de modelos IFC usa uma tecnologia chamada <strong>WebAssembly</strong> — um arquivo <code>.wasm</code> que é baixado automaticamente da internet (<code>unpkg.com</code>) quando o app inicia.</p>
+      <p>Navegadores bloqueiam o carregamento de arquivos WASM quando a página foi aberta como <code>file:///</code> (direto do disco), por política de segurança chamada <strong>CORS</strong>. Isso gera erro e o visualizador 3D não funciona.</p>
+      <p>A solução é simples: servir os arquivos por um pequeno servidor HTTP local (<code>http://localhost:...</code>), que o navegador trata como uma página web normal.</p>
+    </div>
+
+    <div class="alert alert-blue">
+      <span class="alert-icon">ℹ️</span>
+      <div>O servidor local fica <strong>só no seu computador</strong>. Ninguém de fora consegue acessar. Não é necessário internet para rodar o app — apenas para baixar o WASM na primeira vez (depois fica em cache).</div>
+    </div>
+  </section>
+
+
+  <!-- SEÇÃO 3 — MÉTODOS -->
+  <section class="section" id="metodos">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-title">Métodos para rodar localmente</div>
+    </div>
+
+    <p>Escolha o que for mais conveniente para você:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Método</th>
+          <th>Precisa instalar?</th>
+          <th>Dificuldade</th>
+          <th>Ideal para quem…</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>VS Code + Live Server</td>
+          <td>VS Code (gratuito)</td>
+          <td><span class="tag-facil">★ Fácil</span></td>
+          <td>Já usa ou quer usar um editor de código</td>
+        </tr>
+        <tr>
+          <td>Python (http.server)</td>
+          <td>Python 3 (gratuito)</td>
+          <td><span class="tag-facil">★ Fácil</span></td>
+          <td>Já tem Python instalado</td>
+        </tr>
+        <tr>
+          <td>Node.js (http-server)</td>
+          <td>Node.js (gratuito)</td>
+          <td><span class="tag-medio">★★ Médio</span></td>
+          <td>Já desenvolve com JavaScript</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="alert alert-green">
+      <span class="alert-icon">✅</span>
+      <div><strong>Recomendação:</strong> se não tem nada instalado, use o <strong>VS Code + Live Server</strong> — é o caminho mais rápido, com interface visual e sem precisar abrir terminal.</div>
+    </div>
+  </section>
+
+
+  <!-- SEÇÃO 4 — PASSO A PASSO -->
+  <section class="section" id="passo-a-passo">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div class="section-title">Passo a passo por método</div>
+    </div>
+
+
+    <!-- MÉTODO A: VS CODE -->
+    <div class="card" style="border-color: rgba(96,165,250,0.3); margin-bottom: 28px;">
+      <div class="card-title" style="font-size:1rem; color:#fff;">
+        <span style="background:var(--blue-dim); color:var(--blue); padding:2px 8px; border-radius:4px; font-size:0.8rem;">MÉTODO A</span>
+        &nbsp;VS Code + extensão Live Server
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Instale o VS Code</div>
+          <div class="step-desc">Acesse <strong>code.visualstudio.com</strong>, baixe e instale. É gratuito.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Instale a extensão Live Server</div>
+          <div class="step-desc">
+            Abra o VS Code → clique no ícone de <strong>Extensões</strong> na barra lateral esquerda (ou pressione <code>Ctrl+Shift+X</code>) → pesquise <strong>"Live Server"</strong> → clique em <strong>Install</strong>. O autor é <em>Ritwick Dey</em>.
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Abra a pasta do projeto</div>
+          <div class="step-desc">
+            No VS Code: menu <strong>File → Open Folder...</strong> → selecione a pasta <code>ObraSyncFC</code>.
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">Inicie o servidor</div>
+          <div class="step-desc">
+            Clique com o botão direito no arquivo <code>index.html</code> no painel lateral → selecione <strong>"Open with Live Server"</strong>. O navegador abre automaticamente em <code>http://127.0.0.1:5500</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+
+    <!-- MÉTODO B: PYTHON -->
+    <div class="card" style="border-color: rgba(245,158,11,0.3); margin-bottom: 28px;">
+      <div class="card-title" style="font-size:1rem; color:#fff;">
+        <span style="background:var(--accent-dim); color:var(--accent); padding:2px 8px; border-radius:4px; font-size:0.8rem;">MÉTODO B</span>
+        &nbsp;Python 3 (built-in)
+      </div>
+    </div>
+
+    <div class="alert alert-amber">
+      <span class="alert-icon">🔍</span>
+      <div>Para verificar se já tem Python: abra o terminal e digite <code>python --version</code> ou <code>python3 --version</code>. Se aparecer <em>Python 3.x.x</em>, já pode usar este método.</div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Abra o terminal na pasta do projeto</div>
+          <div class="step-desc">
+            <strong>Windows:</strong> abra o File Explorer na pasta <code>ObraSyncFC</code>, clique na barra de endereço, digite <code>cmd</code> e pressione Enter.<br>
+            <strong>Mac/Linux:</strong> abra o Terminal e use <code>cd</code> para navegar até a pasta.
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Execute o servidor</div>
+          <div class="step-desc">Digite um dos comandos abaixo e pressione Enter:</div>
+        </div>
+      </div>
+    </div>
+
+    <pre><code><span class="cmd-comment"># Python 3 (mais comum)</span>
+<span class="cmd-key">python</span> -m http.server <span class="cmd-val">8080</span>
+
+<span class="cmd-comment"># Se o comando acima não funcionar, tente:</span>
+<span class="cmd-key">python3</span> -m http.server <span class="cmd-val">8080</span></code></pre>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Abra no navegador</div>
+          <div class="step-desc">Com o servidor rodando no terminal, abra o navegador e acesse: <code>http://localhost:8080</code></div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">Para encerrar</div>
+          <div class="step-desc">Volte ao terminal e pressione <code>Ctrl+C</code>.</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+
+    <!-- MÉTODO C: NODE -->
+    <div class="card" style="border-color: rgba(16,185,129,0.3); margin-bottom: 28px;">
+      <div class="card-title" style="font-size:1rem; color:#fff;">
+        <span style="background:var(--green-dim); color:var(--green); padding:2px 8px; border-radius:4px; font-size:0.8rem;">MÉTODO C</span>
+        &nbsp;Node.js + http-server
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Instale o http-server globalmente</div>
+          <div class="step-desc">Execute uma vez (requer Node.js instalado):</div>
+        </div>
+      </div>
+    </div>
+
+    <pre><code><span class="cmd-key">npm</span> install -g http-server</code></pre>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Navegue até a pasta e inicie</div>
+        </div>
+      </div>
+    </div>
+
+    <pre><code><span class="cmd-key">cd</span> <span class="cmd-path">ObraSyncFC</span>
+<span class="cmd-key">http-server</span> -p <span class="cmd-val">8080</span> --cors</code></pre>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Abra no navegador</div>
+          <div class="step-desc">Acesse <code>http://localhost:8080</code></div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- SEÇÃO 5 — USO -->
+  <section class="section" id="uso">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div class="section-title">Como usar a aplicação</div>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-item">
+        <span class="feature-icon">📁</span>
+        <div>Crie um <strong>projeto</strong> clicando no <code>+</code> na sidebar esquerda</div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">📤</span>
+        <div>Carregue arquivos <strong>.ifc</strong> pelo <code>+</code> em "Modelos IFC" (ou arraste para o viewer)</div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">🖱️</span>
+        <div><strong>Clique</strong> em elementos 3D para ver propriedades e alterar status</div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">👁️</span>
+        <div>Ligue/desligue modelos individualmente pelo ícone de <strong>olho</strong></div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">🎯</span>
+        <div>Atribua status: <strong>Não iniciado</strong>, <strong>Em execução</strong> ou <strong>Concluído</strong></div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">📊</span>
+        <div>Veja o <strong>dashboard</strong> no topo e a tabela completa em "Resumo → Ver tabela"</div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">💾</span>
+        <div>Tudo é salvo automaticamente no <strong>localStorage</strong> do navegador</div>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">📥</span>
+        <div>Exporte os dados em <strong>JSON</strong> pelo botão na tabela de elementos</div>
+      </div>
+    </div>
+
+    <div class="alert alert-amber" style="margin-top: 20px;">
+      <span class="alert-icon">⚠️</span>
+      <div><strong>Arquivos IFC não são salvos no disco.</strong> Apenas os metadados e os status de obra ficam persistidos. Ao reabrir o app, você precisa recarregar os arquivos <code>.ifc</code> — mas os status atribuídos anteriormente são restaurados automaticamente.</div>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <p><strong>Controles de navegação 3D:</strong></p>
+      <ul>
+        <li><strong>Orbitar:</strong> clique e arraste com o botão esquerdo do mouse</li>
+        <li><strong>Zoom:</strong> scroll do mouse</li>
+        <li><strong>Pan (mover):</strong> Shift + clique e arraste (ou botão do meio)</li>
+        <li><strong>Ajustar câmera:</strong> botão ⊞ no canto superior direito do viewer</li>
+      </ul>
+    </div>
+  </section>
+
+
+  <!-- SEÇÃO 6 — PROBLEMAS -->
+  <section class="section" id="problemas">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div class="section-title">Problemas comuns</div>
+    </div>
+
+    <div class="card" style="margin-bottom: 12px;">
+      <div class="card-title">❌ "Tela preta / viewer não carrega"</div>
+      <p>Certifique-se de estar acessando via <code>http://localhost:...</code> e não abrindo o arquivo diretamente (<code>file:///</code>). Verifique também se o navegador suporta WebGL (Chrome e Edge são os mais confiáveis).</p>
+    </div>
+
+    <div class="card" style="margin-bottom: 12px;">
+      <div class="card-title">❌ "Arquivo IFC não carrega / fica em loading"</div>
+      <p>Modelos muito grandes (acima de 100 MB) podem demorar vários minutos. Aguarde. Se travar, recarregue a página e tente com um arquivo menor primeiro para confirmar que o app funciona.</p>
+    </div>
+
+    <div class="card" style="margin-bottom: 12px;">
+      <div class="card-title">❌ "Erro no console: CORS / blocked by CORS policy"</div>
+      <p>Você está abrindo com <code>file:///</code>. Use um dos métodos da seção 4. No Chrome, este erro é exibido quando o protocolo não é <code>http://</code>.</p>
+    </div>
+
+    <div class="card" style="margin-bottom: 12px;">
+      <div class="card-title">❌ "Perdi os status que atribuí"</div>
+      <p>Os dados ficam no <strong>localStorage do navegador</strong>. Se você limpou o cache, os dados foram apagados. Para maior segurança, use o botão <strong>Exportar JSON</strong> periodicamente para fazer backup.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">❌ "O servidor Python diz 'port already in use'"</div>
+      <p>Troque a porta: use <code>python -m http.server 9090</code> e acesse <code>http://localhost:9090</code>.</p>
+    </div>
+
+    <div class="alert alert-blue" style="margin-top: 20px;">
+      <span class="alert-icon">🌐</span>
+      <div><strong>Navegadores recomendados:</strong> Google Chrome ou Microsoft Edge (versões recentes). Firefox funciona mas pode ter desempenho menor no WebGL. Safari não é recomendado para esta aplicação.</div>
+    </div>
+  </section>
+
+
+  <footer class="footer">
+    <p><strong>ObraSyncFC</strong> — BIM · IFC · Controle de Execução de Obra</p>
+    <p style="margin-top: 6px;">Aplicação web local · Todos os dados ficam no seu computador</p>
+  </footer>
+
+</div>
+</body>
+</html>
